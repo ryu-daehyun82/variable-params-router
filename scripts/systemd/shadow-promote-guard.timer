@@ -1,0 +1,10 @@
+[Unit]
+Description=Run shadow promote guard every 5 minutes
+
+[Timer]
+OnBootSec=1min
+OnUnitActiveSec=5min
+Unit=shadow-promote-guard.service
+
+[Install]
+WantedBy=timers.target

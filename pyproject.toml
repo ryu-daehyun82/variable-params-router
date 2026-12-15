@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "variable-params-router"
+version = "0.1.0"
+description = "Pre-call LLM state routing, Shadow A/B router, COMMIT/DEFER/REJECT verdict engine, circuit breaker, and auto-rollback guard"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["core*", "tools*"]
+
+# Keep the existing config layout in wheels as well as source checkouts.
+[tool.setuptools.package-data]
+core = ["../config/*.json", "../config/schemas/*.json"]
+

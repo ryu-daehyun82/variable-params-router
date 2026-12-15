@@ -1,0 +1,138 @@
+{
+  "version": "mvp-v1",
+  "description": "가변 파라미터 상태 정의 - 8개 기본 상태",
+  "states": [
+    {
+      "state_id": "general_balanced_v1",
+      "description": "일반 균형 모드",
+      "domain": "general",
+      "risk": "mid",
+      "assertiveness": "balanced",
+      "evidence": "optional",
+      "relation_strict": "mid",
+      "conditional_guard": "on",
+      "style": "neutral",
+      "cooldown_sec": 10,
+      "priority": 10
+    },
+    {
+      "state_id": "general_evidence_v1",
+      "description": "일반 근거 필수 모드",
+      "domain": "general",
+      "risk": "mid",
+      "assertiveness": "balanced",
+      "evidence": "required",
+      "relation_strict": "mid",
+      "conditional_guard": "on",
+      "style": "auditor",
+      "cooldown_sec": 10,
+      "priority": 20
+    },
+    {
+      "state_id": "qa_strict_v1",
+      "description": "QA 엄격 모드",
+      "domain": "qa",
+      "risk": "high",
+      "assertiveness": "conservative",
+      "evidence": "required",
+      "relation_strict": "high",
+      "conditional_guard": "on",
+      "style": "auditor",
+      "cooldown_sec": 30,
+      "priority": 30
+    },
+    {
+      "state_id": "trading_conservative_v1",
+      "description": "자동매매 보수적 모드",
+      "domain": "trading",
+      "risk": "high",
+      "assertiveness": "conservative",
+      "evidence": "required",
+      "relation_strict": "high",
+      "conditional_guard": "on",
+      "style": "auditor",
+      "cooldown_sec": 60,
+      "priority": 40
+    },
+    {
+      "state_id": "care_balanced_v1",
+      "description": "돌봄 AI 균형 모드",
+      "domain": "care",
+      "risk": "mid",
+      "assertiveness": "balanced",
+      "evidence": "optional",
+      "relation_strict": "mid",
+      "conditional_guard": "on",
+      "style": "teacher",
+      "cooldown_sec": 10,
+      "priority": 15
+    },
+    {
+      "state_id": "security_strict_v1",
+      "description": "보안 AI 엄격 모드",
+      "domain": "security",
+      "risk": "high",
+      "assertiveness": "conservative",
+      "evidence": "required",
+      "relation_strict": "high",
+      "conditional_guard": "on",
+      "style": "auditor",
+      "cooldown_sec": 30,
+      "priority": 50
+    },
+    {
+      "state_id": "quran_strict_v1",
+      "description": "코란 AI 엄격 모드",
+      "domain": "quran",
+      "risk": "high",
+      "assertiveness": "conservative",
+      "evidence": "required",
+      "relation_strict": "high",
+      "conditional_guard": "on",
+      "style": "teacher",
+      "cooldown_sec": 30,
+      "priority": 45
+    },
+    {
+      "state_id": "creative_open_v1",
+      "description": "창의적 개방 모드",
+      "domain": "creative",
+      "risk": "low",
+      "assertiveness": "open",
+      "evidence": "optional",
+      "relation_strict": "low",
+      "conditional_guard": "off",
+      "style": "neutral",
+      "cooldown_sec": 5,
+      "priority": 5
+    }
+  ],
+  "transitions": {
+    "rules": [
+      {
+        "trigger": "over_defer",
+        "from": "*",
+        "to": "general_evidence_v1",
+        "description": "DEFER 과잉 시 근거 모드로 전이"
+      },
+      {
+        "trigger": "high_risk_detected",
+        "from": "*",
+        "to": "qa_strict_v1",
+        "description": "고위험 감지 시 엄격 모드로 전이"
+      },
+      {
+        "trigger": "domain_trading",
+        "from": "*",
+        "to": "trading_conservative_v1",
+        "description": "거래 도메인 감지 시 보수적 모드"
+      },
+      {
+        "trigger": "domain_security",
+        "from": "*",
+        "to": "security_strict_v1",
+        "description": "보안 도메인 감지 시 엄격 모드"
+      }
+    ]
+  }
+}

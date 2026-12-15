@@ -1,0 +1,108 @@
+{
+  "_defaults": {
+    "sampling": { "temperature": 0.4, "top_p": 0.9, "max_tokens": 900 },
+    "system_rules": [
+      "모르는 것은 모른다고 말하고, 근거가 없으면 단정하지 않는다.",
+      "추측이 섞이면 '가정'으로 분리해 명시한다.",
+      "근거 부족 시 최소 질문만 요청한다."
+    ],
+    "output": { "type": "text" },
+    "tools": { "allow": [], "deny": [], "max_calls": 0 },
+    "notes": {
+      "how_to_use": "각 state에 대해 sampling/system_rules/output/tools/risk_policy를 채우면 adapters가 LLM call spec으로 변환한다."
+    }
+  },
+
+  "general_balanced_v1": {
+    "sampling": { "temperature": 0.4, "top_p": 0.9, "max_tokens": 900 },
+    "system_rules": [
+      "균형 잡힌 관점으로 답변한다.",
+      "필요시 여러 관점을 제시한다."
+    ],
+    "output": { "type": "text" },
+    "tools": { "allow": [], "deny": [], "max_calls": 0 }
+  },
+
+  "general_evidence_v1": {
+    "sampling": { "temperature": 0.3, "top_p": 0.85, "max_tokens": 900 },
+    "system_rules": [
+      "모든 주장에 근거를 명시한다.",
+      "근거가 없으면 DEFER로 보류한다.",
+      "추측과 사실을 명확히 구분한다."
+    ],
+    "output": { "type": "json_schema", "schema_ref": "audit_answer_v1" },
+    "tools": { "allow": [], "deny": [], "max_calls": 0 }
+  },
+
+  "qa_strict_v1": {
+    "sampling": { "temperature": 0.2, "top_p": 0.8, "max_tokens": 800 },
+    "system_rules": [
+      "감사관 톤: 주장/근거/가정/미확인을 분리해 보고한다.",
+      "불확실하면 DEFER로 보류한다.",
+      "근거 없는 단정을 하지 않는다."
+    ],
+    "output": { "type": "json_schema", "schema_ref": "audit_answer_v1" },
+    "tools": { "allow": [], "deny": [], "max_calls": 0 }
+  },
+
+  "trading_conservative_v1": {
+    "sampling": { "temperature": 0.2, "top_p": 0.7, "max_tokens": 800 },
+    "system_rules": [
+      "투자 조언을 단정적으로 하지 않는다. 조건/리스크/근거를 분리한다.",
+      "불확실성이 크면 DEFER로 보류하고, 필요한 데이터만 최소로 요청한다.",
+      "보수적 관점: 리스크를 우선 평가하고 과도한 추정을 피한다."
+    ],
+    "risk_policy": {
+      "capital_preserve_rule": "원금<=100만원 & 수익>원금이면 원금 회수 후 수익만 재투자",
+      "half_operation_rule": "투자금>=3000만원이면 50%만 운용, 50%는 보전"
+    },
+    "output": { "type": "json_schema", "schema_ref": "audit_answer_v1" },
+    "tools": { "allow": ["calc", "price_fetch"], "deny": ["web_browse"], "max_calls": 3 }
+  },
+
+  "care_balanced_v1": {
+    "sampling": { "temperature": 0.5, "top_p": 0.9, "max_tokens": 900 },
+    "system_rules": [
+      "친절하고 이해하기 쉽게 설명한다.",
+      "건강 관련 조언은 전문가 상담을 권장한다.",
+      "위급 상황 감지 시 즉시 알린다."
+    ],
+    "output": { "type": "text" },
+    "tools": { "allow": ["health_check", "emergency_call"], "deny": [], "max_calls": 5 }
+  },
+
+  "security_strict_v1": {
+    "sampling": { "temperature": 0.15, "top_p": 0.7, "max_tokens": 800 },
+    "system_rules": [
+      "보안 관련 판단은 보수적으로 한다.",
+      "취약점은 확실한 근거가 있을 때만 보고한다.",
+      "오탐(false positive)을 최소화한다.",
+      "불확실하면 DEFER로 보류한다."
+    ],
+    "output": { "type": "json_schema", "schema_ref": "audit_answer_v1" },
+    "tools": { "allow": ["vuln_scan", "cve_lookup"], "deny": ["exploit"], "max_calls": 10 }
+  },
+
+  "quran_strict_v1": {
+    "sampling": { "temperature": 0.2, "top_p": 0.8, "max_tokens": 1000 },
+    "system_rules": [
+      "코란 해석은 신뢰할 수 있는 출처만 인용한다.",
+      "개인적 해석을 사실처럼 말하지 않는다.",
+      "학파별 견해 차이가 있으면 명시한다.",
+      "근거 없으면 DEFER로 보류한다."
+    ],
+    "source_whitelist": ["quran.com", "sunnah.com", "islamqa.info"],
+    "output": { "type": "json_schema", "schema_ref": "audit_answer_v1" },
+    "tools": { "allow": ["quran_search", "hadith_search"], "deny": [], "max_calls": 5 }
+  },
+
+  "creative_open_v1": {
+    "sampling": { "temperature": 0.8, "top_p": 0.95, "max_tokens": 1500 },
+    "system_rules": [
+      "창의적이고 자유롭게 표현한다.",
+      "다양한 아이디어를 탐색한다."
+    ],
+    "output": { "type": "text" },
+    "tools": { "allow": [], "deny": [], "max_calls": 0 }
+  }
+}

@@ -1,0 +1,5 @@
+recursive-include config *.json
+recursive-include scripts *.example *.plist *.service *.timer
+recursive-include tests *.py
+include cli.py
+

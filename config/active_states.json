@@ -1,0 +1,9 @@
+{
+  "active": "base",
+  "shadow": "tuned",
+  "base_path": "config/states.standard.json",
+  "tuned_path": "config/states.standard.tuned.json",
+  "shadow_mode": false,
+  "last_switch_reason": "",
+  "last_switch_ts": ""
+}

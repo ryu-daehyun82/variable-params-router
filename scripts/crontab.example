@@ -1,0 +1,57 @@
+# Variable Params Guard - Crontab 설정
+# 
+# 설치:
+#   crontab -e
+#   아래 내용 복사/붙여넣기 (경로 수정 필요!)
+#
+# 주의:
+#   - /path/to/project → 실제 프로젝트 경로로 변경
+#   - 웹훅 URL 설정 (선택)
+
+# 환경변수
+SHELL=/bin/bash
+PATH=/usr/local/bin:/usr/bin:/bin
+PROJECT=/path/to/variable-params-router
+
+# 웹훅 (선택 - 주석 해제 후 URL 설정)
+# DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+# SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+
+# ============================================================
+# 1. Health Ping - 5분마다 (시스템 생존 확인)
+# ============================================================
+*/5 * * * * cd $PROJECT && python3 tools/health_ping.py >> logs/cron.health.log 2>&1
+
+# ============================================================
+# 2. Guard All (드라이런) - 10분마다
+#    - health_ping
+#    - shadow_promote_guard (dry)
+#    - auto_rollback_guard auto
+#    - shadow_compare_report
+# ============================================================
+*/10 * * * * cd $PROJECT && APPLY=0 python3 tools/guard_all.py >> logs/cron.guard.log 2>&1
+
+# ============================================================
+# 3. 또는 개별 실행 (guard_all.py 대신)
+# ============================================================
+# */5 * * * * cd $PROJECT && python3 tools/shadow_promote_guard.py >> logs/cron.promote.log 2>&1
+# */10 * * * * cd $PROJECT && python3 tools/auto_rollback_guard.py auto >> logs/cron.rollback.log 2>&1
+# 0 * * * * cd $PROJECT && python3 tools/shadow_compare_report.py >> logs/cron.report.log 2>&1
+
+# ============================================================
+# 4. 로그 정리 - 매일 새벽 3시 (7일 이상 된 로그 삭제)
+# ============================================================
+0 3 * * * find $PROJECT/logs -name "*.log" -mtime +7 -delete 2>/dev/null
+0 3 * * * find $PROJECT/logs -name "*.jsonl" -size +100M -exec truncate -s 50M {} \; 2>/dev/null
+
+# ============================================================
+# 주기 설정 가이드:
+# 
+# */5 * * * *   = 5분마다
+# */10 * * * *  = 10분마다
+# */30 * * * *  = 30분마다
+# 0 * * * *     = 매시 정각
+# 0 */2 * * *   = 2시간마다
+# 0 9 * * *     = 매일 오전 9시
+# 0 9 * * 1-5   = 평일 오전 9시
+# ============================================================

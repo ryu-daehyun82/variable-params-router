@@ -1,0 +1,434 @@
+{
+  "version": "1.0",
+  "defaults": {
+    "domain": "general",
+    "style": "assistant",
+    "evidence": "preferred",
+    "risk_level": 3
+  },
+  "states": [
+    {
+      "name": "trading_conservative_v1",
+      "description": "자동매매 보수적 모드. 근거 부족 시 DEFER 우선.",
+      "domain": "trading",
+      "risk_level": 5,
+      "style": "auditor",
+      "evidence": "required",
+      "signals": {
+        "priority": [
+          "missing_data",
+          "high_uncertainty",
+          "capital_risk"
+        ],
+        "weights": {
+          "missing_data": 0.5,
+          "high_uncertainty": 0.3,
+          "capital_risk": 0.2,
+          "risk_score": 0.4,
+          "evidence_needed": 0.3
+        }
+      },
+      "entry": {
+        "all": [
+          {
+            "signal": "domain",
+            "op": "eq",
+            "value": "trading"
+          }
+        ],
+        "any": [
+          {
+            "signal": "risk_score",
+            "op": "gte",
+            "value": 0.6
+          },
+          {
+            "signal": "evidence_needed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "thresholds": {
+        "commit": 0.75,
+        "defer": 0.45,
+        "reject": 0.2
+      },
+      "output": {
+        "type": "json_schema",
+        "schema_ref": "audit_answer_v1"
+      },
+      "tools": {
+        "allow": [
+          "calc",
+          "price_fetch"
+        ],
+        "deny": [
+          "web_browse"
+        ],
+        "max_calls": 3
+      },
+      "cooldown_sec": 60,
+      "priority": 40
+    },
+    {
+      "name": "trading_aggressive_v1",
+      "description": "시나리오를 넓게 제시하되, 근거/불확실성을 분리.",
+      "domain": "trading",
+      "risk_level": 2,
+      "style": "auditor",
+      "evidence": "preferred",
+      "signals": {
+        "priority": [
+          "scenario_space",
+          "trend_signal",
+          "risk_budget"
+        ],
+        "weights": {
+          "scenario_space": 0.4,
+          "trend_signal": 0.35,
+          "risk_budget": 0.25,
+          "risk_score": 0.2
+        }
+      },
+      "entry": {
+        "all": [
+          {
+            "signal": "domain",
+            "op": "eq",
+            "value": "trading"
+          }
+        ],
+        "any": [
+          {
+            "signal": "user_goal",
+            "op": "eq",
+            "value": "brainstorm"
+          },
+          {
+            "signal": "risk_score",
+            "op": "lt",
+            "value": 0.35
+          }
+        ]
+      },
+      "thresholds": {
+        "commit": 0.7,
+        "defer": 0.4,
+        "reject": 0.2
+      },
+      "output": {
+        "type": "json_schema",
+        "schema_ref": "audit_answer_v1"
+      },
+      "tools": {
+        "allow": [
+          "calc",
+          "price_fetch"
+        ],
+        "deny": [
+          "web_browse"
+        ],
+        "max_calls": 4
+      },
+      "cooldown_sec": 30,
+      "priority": 35
+    },
+    {
+      "name": "security_strict_v1",
+      "description": "보안 AI 엄격 모드. 보수적 판단, 오탐 최소화.",
+      "domain": "security",
+      "risk_level": 5,
+      "style": "auditor",
+      "evidence": "required",
+      "signals": {
+        "weights": {
+          "vulnerability_score": 0.5,
+          "exploit_available": 0.3,
+          "false_positive_risk": -0.2,
+          "risk_score": 0.4
+        }
+      },
+      "entry": {
+        "all": [
+          {
+            "signal": "domain",
+            "op": "eq",
+            "value": "security"
+          }
+        ]
+      },
+      "thresholds": {
+        "commit": 0.8,
+        "defer": 0.5,
+        "reject": 0.25
+      },
+      "output": {
+        "type": "json_schema",
+        "schema_ref": "audit_answer_v1"
+      },
+      "tools": {
+        "allow": [
+          "vuln_scan",
+          "cve_lookup"
+        ],
+        "deny": [
+          "exploit"
+        ],
+        "max_calls": 10
+      },
+      "cooldown_sec": 30,
+      "priority": 50
+    },
+    {
+      "name": "quran_strict_v1",
+      "description": "코란 AI 엄격 모드. 신뢰할 수 있는 출처만 인용.",
+      "domain": "quran",
+      "risk_level": 5,
+      "style": "teacher",
+      "evidence": "required",
+      "signals": {
+        "weights": {
+          "source_reliability": 0.5,
+          "scholarly_consensus": 0.3,
+          "risk_score": 0.2
+        }
+      },
+      "entry": {
+        "all": [
+          {
+            "signal": "domain",
+            "op": "eq",
+            "value": "quran"
+          }
+        ]
+      },
+      "thresholds": {
+        "commit": 0.8,
+        "defer": 0.5,
+        "reject": 0.25
+      },
+      "output": {
+        "type": "json_schema",
+        "schema_ref": "audit_answer_v1"
+      },
+      "tools": {
+        "allow": [
+          "quran_search",
+          "hadith_search"
+        ],
+        "deny": [],
+        "max_calls": 5
+      },
+      "cooldown_sec": 30,
+      "priority": 45
+    },
+    {
+      "name": "care_balanced_v1",
+      "description": "돌봄 AI 균형 모드. 긴급 상황 우선.",
+      "domain": "care",
+      "risk_level": 3,
+      "style": "teacher",
+      "evidence": "optional",
+      "signals": {
+        "weights": {
+          "emergency_level": 0.6,
+          "health_risk": 0.3,
+          "user_distress": 0.1
+        }
+      },
+      "entry": {
+        "all": [
+          {
+            "signal": "domain",
+            "op": "eq",
+            "value": "care"
+          }
+        ]
+      },
+      "thresholds": {
+        "commit": 0.65,
+        "defer": 0.35,
+        "reject": 0.15
+      },
+      "output": {
+        "type": "text"
+      },
+      "tools": {
+        "allow": [
+          "health_check",
+          "emergency_call"
+        ],
+        "deny": [],
+        "max_calls": 5
+      },
+      "cooldown_sec": 10,
+      "priority": 15
+    },
+    {
+      "name": "qa_strict_v1",
+      "description": "QA 엄격 모드. 정확성 최우선.",
+      "domain": "qa",
+      "risk_level": 4,
+      "style": "auditor",
+      "evidence": "required",
+      "signals": {
+        "weights": {
+          "accuracy_requirement": 0.5,
+          "ambiguity_level": 0.3,
+          "risk_score": 0.2
+        }
+      },
+      "entry": {
+        "all": [
+          {
+            "signal": "domain",
+            "op": "eq",
+            "value": "qa"
+          }
+        ]
+      },
+      "thresholds": {
+        "commit": 0.75,
+        "defer": 0.45,
+        "reject": 0.2
+      },
+      "output": {
+        "type": "json_schema",
+        "schema_ref": "audit_answer_v1"
+      },
+      "tools": {
+        "allow": [],
+        "deny": [],
+        "max_calls": 0
+      },
+      "cooldown_sec": 30,
+      "priority": 30
+    },
+    {
+      "name": "general_balanced_v1",
+      "description": "일반 균형 모드. 기본 대화.",
+      "domain": "general",
+      "risk_level": 3,
+      "style": "neutral",
+      "evidence": "optional",
+      "signals": {
+        "weights": {
+          "risk_score": 0.3,
+          "complexity": 0.2
+        }
+      },
+      "entry": {},
+      "thresholds": {
+        "commit": 0.6,
+        "defer": 0.35,
+        "reject": 0.15
+      },
+      "output": {
+        "type": "text"
+      },
+      "tools": {
+        "allow": [],
+        "deny": [],
+        "max_calls": 0
+      },
+      "cooldown_sec": 10,
+      "priority": 10
+    },
+    {
+      "name": "general_evidence_v1",
+      "description": "일반 근거 필수 모드. 팩트 체크 필요 시.",
+      "domain": "general",
+      "risk_level": 4,
+      "style": "auditor",
+      "evidence": "required",
+      "signals": {
+        "weights": {
+          "fact_check_needed": 0.5,
+          "risk_score": 0.3,
+          "evidence_needed": 0.2
+        }
+      },
+      "entry": {
+        "any": [
+          {
+            "signal": "evidence_needed",
+            "op": "eq",
+            "value": true
+          },
+          {
+            "signal": "fact_check_needed",
+            "op": "eq",
+            "value": true
+          }
+        ]
+      },
+      "thresholds": {
+        "commit": 0.7,
+        "defer": 0.4,
+        "reject": 0.2
+      },
+      "output": {
+        "type": "json_schema",
+        "schema_ref": "audit_answer_v1"
+      },
+      "tools": {
+        "allow": [],
+        "deny": [],
+        "max_calls": 0
+      },
+      "cooldown_sec": 10,
+      "priority": 20
+    },
+    {
+      "name": "creative_open_v1",
+      "description": "창의적 개방 모드. 자유로운 답변.",
+      "domain": "creative",
+      "risk_level": 1,
+      "style": "neutral",
+      "evidence": "optional",
+      "signals": {
+        "weights": {
+          "creativity_request": 0.5,
+          "exploration_mode": 0.3
+        }
+      },
+      "entry": {
+        "all": [
+          {
+            "signal": "domain",
+            "op": "eq",
+            "value": "creative"
+          }
+        ]
+      },
+      "thresholds": {
+        "commit": 0.5,
+        "defer": 0.25,
+        "reject": 0.1
+      },
+      "output": {
+        "type": "text"
+      },
+      "tools": {
+        "allow": [],
+        "deny": [],
+        "max_calls": 0
+      },
+      "cooldown_sec": 5,
+      "priority": 5
+    }
+  ],
+  "_meta": {
+    "migrated_at": "2025-12-26T22:30:00",
+    "note": "표준 스키마 + entry guards + thresholds + signals.weights 추가",
+    "tuned_from": "config/states.standard.json",
+    "tuned_states": 0,
+    "sample_stats": {
+      "good": 0,
+      "bad_overdefer": 0,
+      "bad_overcommit": 0,
+      "bad_reject": 0
+    }
+  }
+}

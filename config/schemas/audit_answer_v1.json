@@ -1,0 +1,46 @@
+{
+  "name": "audit_answer_v1",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "verdict": { 
+      "type": "string", 
+      "enum": ["COMMIT", "DEFER", "REJECT"],
+      "description": "최종 판정: COMMIT(확정), DEFER(보류), REJECT(거부)"
+    },
+    "summary": { 
+      "type": "string",
+      "description": "한 줄 요약"
+    },
+    "claims": {
+      "type": "array",
+      "description": "주장 목록",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "claim": { "type": "string", "description": "주장 내용" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "확신도 0~1" },
+          "evidence": { "type": "array", "items": { "type": "string" }, "description": "근거 목록" }
+        },
+        "required": ["claim", "confidence", "evidence"]
+      }
+    },
+    "assumptions": { 
+      "type": "array", 
+      "items": { "type": "string" },
+      "description": "가정 목록 (확인되지 않은 전제)"
+    },
+    "unknowns": { 
+      "type": "array", 
+      "items": { "type": "string" },
+      "description": "미확인 사항 목록"
+    },
+    "next_questions": { 
+      "type": "array", 
+      "items": { "type": "string" },
+      "description": "추가 확인 필요 질문"
+    }
+  },
+  "required": ["verdict", "summary", "claims", "assumptions", "unknowns", "next_questions"]
+}

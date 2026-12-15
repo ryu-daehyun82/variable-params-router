@@ -1,0 +1,17 @@
+[Unit]
+Description=Shadow promote guard (base vs tuned)
+
+[Service]
+Type=oneshot
+WorkingDirectory=/path/to/variable-params-router
+ExecStart=/usr/bin/python3 /path/to/variable-params-router/tools/shadow_promote_guard.py
+
+Environment=WINDOW=500
+Environment=MIN_SAMPLES=200
+Environment=APPLY=0
+# Environment=DISCORD_WEBHOOK_URL=https://discord.com/api/webhooks/...
+# Environment=SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+
+# 로그
+StandardOutput=append:/path/to/variable-params-router/logs/systemd.shadow_guard.log
+StandardError=append:/path/to/variable-params-router/logs/systemd.shadow_guard.err.log

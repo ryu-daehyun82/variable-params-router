@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.example.shadow-guard</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/path/to/variable-params-router/tools/shadow_promote_guard.py</string>
+    </array>
+
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>WINDOW</key>
+        <string>500</string>
+        <key>MIN_SAMPLES</key>
+        <string>200</string>
+        <key>APPLY</key>
+        <string>0</string>
+        <!-- 웹훅 URL 설정 -->
+        <!-- <key>DISCORD_WEBHOOK_URL</key><string>YOUR_WEBHOOK_URL</string> -->
+        <!-- <key>SLACK_WEBHOOK_URL</key><string>YOUR_WEBHOOK_URL</string> -->
+    </dict>
+
+    <!-- 5분(300초)마다 실행 -->
+    <key>StartInterval</key>
+    <integer>300</integer>
+
+    <key>StandardOutPath</key>
+    <string>/path/to/variable-params-router/logs/launchd.shadow_guard.out.log</string>
+    <key>StandardErrorPath</key>
+    <string>/path/to/variable-params-router/logs/launchd.shadow_guard.err.log</string>
+
+    <key>RunAtLoad</key>
+    <true/>
+
+    <key>WorkingDirectory</key>
+    <string>/path/to/variable-params-router</string>
+</dict>
+</plist>
